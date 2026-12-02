@@ -1,0 +1,29 @@
+{
+  "subs": [
+    {
+      "endpoint": "https://web.push.apple.com/QO3grLzqc_RhYC3Q_PBioMwOycJRvcewHZW2eGaLISmCSHGV-b5eWgI9RQtKOkrqd6pQLbwdtWG5-033O_AIH17z58GpMKpBCcVFSwL70YNNgEnwVOR4PGEbXsg63vwZUntoAJ8shoWlL8ZIXUQ9XSBkJA6BuiKLiAiXG8vhj_8",
+      "keys": {
+        "p256dh": "BEtMOOaa_66yf2duOyKvULM9uYmIHZsErg3HCijEsjYybvhjqq1Z9ybj1b5k-a6DM7QOleRPCeArbzqjimlnGS0",
+        "auth": "LaZyPVC29Skuy_VwCVPrAw"
+      },
+      "added": "2026-12-02T06:41:14.007Z"
+    }
+  ],
+  "plan": {
+    "day": "2026-12-02",
+    "deposits": [
+      {
+        "id": "dep_3ccd3f29c06d",
+        "at": "2026-12-02T06:41:14.007Z",
+        "amount": 56295.31,
+        "from": "Universe Bank",
+        "memo": "Opening deposit. Welcome. Get used to this.",
+        "earn": false,
+        "headline": "{amt} available now",
+        "sent": true
+      }
+    ]
+  },
+  "enrollSince": "Szh7EltDSUcd",
+  "openingDue": false
+}

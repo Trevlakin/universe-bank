@@ -1,0 +1,12 @@
+{
+  "deposits": [
+    {
+      "id": "dep_3ccd3f29c06d",
+      "ts": "2026-12-02T06:41:14.007Z",
+      "amount": 56295.31,
+      "from": "Universe Bank",
+      "memo": "Opening deposit. Welcome. Get used to this.",
+      "earn": false
+    }
+  ]
+}
