@@ -10,17 +10,17 @@
     }
   ],
   "plan": {
-    "day": "2026-12-02",
+    "day": "2026-12-03",
     "deposits": [
       {
-        "id": "dep_3ccd3f29c06d",
-        "at": "2026-12-02T06:41:14.007Z",
-        "amount": 56295.31,
-        "from": "Universe Bank",
-        "memo": "Opening deposit. Welcome. Get used to this.",
-        "earn": false,
-        "headline": "{amt} available now",
-        "sent": true
+        "id": "dep_6072fc9ae63d",
+        "at": "2026-12-03T19:20:00.000Z",
+        "amount": 4487920.31,
+        "from": "Wire from: Your 2027 self",
+        "memo": "The Citrus deal closed. Told you.",
+        "earn": true,
+        "headline": "Deposit received: {amt}",
+        "sent": false
       }
     ]
   },
