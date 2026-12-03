@@ -1,0 +1,8 @@
+{
+  "name": "universe-bank",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "web-push": "3.6.7" }
+}
