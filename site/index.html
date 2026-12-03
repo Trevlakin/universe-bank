@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08080c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Universe Bank">
+<title>Universe Bank</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" class="logo">
+    <div>
+      <div class="brand-name">Universe Bank</div>
+      <div class="brand-sub">Private Abundance</div>
+    </div>
+  </div>
+  <button class="icon-btn" id="bellBtn" aria-label="Deposit alerts">
+    <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
+    <span class="dot" id="bellDot" hidden></span>
+  </button>
+</header>
+
+<main>
+  <section class="card balance-card">
+    <div class="label">Available balance</div>
+    <div class="balance" id="balance">$0.00</div>
+    <div class="acct">Abundance Checking <span>•••• 1111</span></div>
+    <div class="today" id="todayLine">Deposits arrive when you least expect them.</div>
+  </section>
+
+  <section class="card setup" id="installCard" hidden>
+    <div class="setup-title">Open your account</div>
+    <p>Tap <b>Share</b> <span class="share-ic">⬆︎</span> then <b>Add to Home Screen</b>. Open Universe Bank from your Home Screen to turn on deposit alerts.</p>
+  </section>
+
+  <section class="card setup" id="enableCard" hidden>
+    <div class="setup-title">Turn on deposit alerts</div>
+    <p>Deposits land at random times. Let them reach you.</p>
+    <button class="gold-btn" id="enableBtn">Enable deposit alerts</button>
+    <div class="fine" id="enableMsg"></div>
+  </section>
+
+  <section class="card move">
+    <div class="row-between">
+      <div class="section-title">Today's real move</div>
+      <div class="streak" id="streak"></div>
+    </div>
+    <p class="move-hint">One real action toward real money today. Call, offer, post, ask.</p>
+    <textarea id="moveInput" rows="2" placeholder="What did you do today to earn it?"></textarea>
+    <button class="ghost-btn" id="moveSave">Log it</button>
+    <div class="move-saved" id="moveSaved"></div>
+  </section>
+
+  <section class="card activity">
+    <div class="section-title">Recent activity</div>
+    <ul id="activity" class="tx-list"></ul>
+    <div class="empty" id="activityEmpty">Your first deposit is on its way.</div>
+  </section>
+
+  <section class="card log" id="logCard" hidden>
+    <div class="section-title">Real move log</div>
+    <ul id="moveLog" class="move-log"></ul>
+  </section>
+
+  <footer class="foot">Universe Bank is a personal visualization tool. It is not a real account and holds no real money.</footer>
+</main>
+
+<!-- Deposit "feel it" overlay -->
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet">
+    <div class="sheet-label">Deposit received</div>
+    <div class="sheet-amount" id="dAmount">$0</div>
+    <div class="sheet-from" id="dFrom"></div>
+    <div class="sheet-memo" id="dMemo"></div>
+    <div class="sheet-time" id="dTime"></div>
+
+    <div class="feel">
+      <svg class="ring" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" class="ring-bg"/>
+        <circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/>
+      </svg>
+      <div class="feel-count" id="feelCount">10</div>
+    </div>
+    <div class="feel-prompt" id="feelPrompt">Breathe it in.</div>
+
+    <div class="earn" id="earnBox" hidden>
+      <div class="earn-q">What did you do today to earn this?</div>
+      <textarea id="earnInput" rows="2" placeholder="One real move..."></textarea>
+    </div>
+
+    <button class="gold-btn" id="receiveBtn" disabled>Feel it first…</button>
+  </div>
+</div>
+
+<label id="hapticLabel" hidden><input type="checkbox" switch id="hapticInput"></label>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
