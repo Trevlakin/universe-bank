@@ -223,7 +223,7 @@ jobs:
           @keyframes pulse { 0% { filter: brightness(1); } 30% { filter: brightness(1.6) drop-shadow(0 0 18px #d6aa46aa); } 100% { filter: brightness(1); } }
           .acct { font-size: 14px; color: var(--text); opacity: 0.85; }
           .acct span { color: var(--muted); margin-left: 6px; }
-          .today { margin-top: 14px; font-size: 13px; color: var(--gold1); opacity: 0.85; }
+          .today { margin-top: 14px; font-size: 13px; color: var(--green); opacity: 0.9; }
           .section-title { font-weight: 650; font-size: 15px; margin-bottom: 8px; }
           .row-between { display: flex; justify-content: space-between; align-items: baseline; }
           .streak { color: var(--gold2); font-size: 13px; font-weight: 600; }
@@ -268,7 +268,7 @@ jobs:
           @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
           .sheet-label { color: var(--gold2); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; }
           .sheet-amount { font-size: clamp(40px, 13vw, 58px); font-weight: 800; margin: 8px 0; letter-spacing: -1px; font-variant-numeric: tabular-nums;
-            background: linear-gradient(180deg, var(--gold1), var(--gold2) 60%, var(--gold3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+            background: linear-gradient(180deg, #b9f5d3, var(--green) 55%, #3fb47a); -webkit-background-clip: text; background-clip: text; color: transparent; }
           .sheet-from { font-size: 17px; font-weight: 600; }
           .sheet-memo { color: var(--text); opacity: 0.8; font-size: 15px; margin-top: 4px; font-style: italic; }
           .sheet-time { color: var(--muted); font-size: 12px; margin-top: 6px; }
