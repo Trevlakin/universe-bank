@@ -9,7 +9,6 @@ export const STORIES = [
   ["FindItFixItProfit LLC", "Brand deal: annual partnership"],
   ["Citrus Coatings", "Retainer renewal, year two"],
   ["Citrus Coatings", "Performance bonus: record quarter"],
-  ["Fallen Sparrow", "Project complete. Paid in full."],
   ["Belize Custom Homes", "Client deposit, oceanfront build"],
   ["Belize Custom Homes", "Final draw, Placencia villa"],
   ["Royalties Dept.", "The content you were scared to post"],
