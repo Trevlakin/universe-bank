@@ -153,6 +153,7 @@
     "This is what receiving feels like.",
   ];
   let timer = null; let current = null;
+  const FEEL_SECONDS = 20; // Abraham Hicks: 17 seconds of pure focus gets it moving
   function openDeposit(d) {
     current = d;
     haptic([30, 60, 30]);
@@ -167,13 +168,13 @@
     const ring = $("ringFg"); const feel = document.querySelector(".feel");
     feel.classList.add("breathe");
     ring.style.transition = "none"; ring.style.strokeDashoffset = 326.7;
-    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.transition = "stroke-dashoffset 10s linear"; ring.style.strokeDashoffset = 0; }));
-    let left = 10; $("feelCount").textContent = left; $("feelPrompt").textContent = PROMPTS[0];
+    requestAnimationFrame(() => requestAnimationFrame(() => { ring.style.transition = `stroke-dashoffset ${FEEL_SECONDS}s linear`; ring.style.strokeDashoffset = 0; }));
+    let left = FEEL_SECONDS; $("feelCount").textContent = left; $("feelPrompt").textContent = PROMPTS[0];
     clearInterval(timer);
     timer = setInterval(() => {
       left--;
       $("feelCount").textContent = Math.max(0, left);
-      if (left % 3 === 0 && left > 0) { $("feelPrompt").textContent = PROMPTS[(10 - left) / 3 % PROMPTS.length]; haptic(10); }
+      if ((FEEL_SECONDS - left) % 4 === 0 && left > 0) { $("feelPrompt").textContent = PROMPTS[((FEEL_SECONDS - left) / 4) % PROMPTS.length]; haptic(10); }
       if (left <= 0) {
         clearInterval(timer);
         feel.classList.remove("breathe");
