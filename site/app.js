@@ -49,7 +49,10 @@
   }
   function allDeposits() {
     const map = new Map();
-    [...LS.get("ub.remote", []), ...localDeposits()].forEach((d) => map.set(d.id, d));
+    // server copy wins over the phone's copy, so a sender removed on the server disappears here too
+    [...localDeposits(), ...LS.get("ub.remote", [])].forEach((d) => map.set(d.id, d));
+    const banned = /sparrow|legion/i;
+    [...map].forEach(([id, d]) => { if (banned.test(d.from || "") || banned.test(d.memo || "")) map.delete(id); });
     return [...map.values()].sort((a, b) => new Date(b.ts) - new Date(a.ts));
   }
 

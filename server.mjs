@@ -23,6 +23,16 @@ const write = (f, v) => { fs.writeFileSync(f + ".tmp", JSON.stringify(v, null, 2
 let state = read(STATE, { subs: [], plan: null });
 let ledger = read(LEDGER, { deposits: [] });
 
+// Senders Trevor never wants to see again. Past and planned deposits from them are rewritten on boot.
+const BANNED = /sparrow|legion/i;
+function scrub() {
+  let n = 0;
+  const fix = (d) => { if (d && (BANNED.test(d.from || "") || BANNED.test(d.memo || ""))) { [d.from, d.memo] = pick(STORIES); n++; } };
+  ledger.deposits.forEach(fix);
+  (state.plan?.deposits || []).forEach(fix);
+  if (n) { write(LEDGER, ledger); write(STATE, state); console.log(`scrubbed ${n} deposits`); }
+}
+
 const VAPID_PUBLIC = process.env.VAPID_PUBLIC_KEY;
 if (VAPID_PUBLIC && process.env.VAPID_PRIVATE_KEY) webpush.setVapidDetails("https://universe-bank.app", VAPID_PUBLIC, process.env.VAPID_PRIVATE_KEY);
 else console.warn("VAPID keys missing: alerts disabled");
@@ -32,6 +42,8 @@ const pick = (a) => a[Math.floor(rand() * a.length)];
 const fmt = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const belizeDay = (d) => new Date(d.getTime() + BELIZE_OFFSET_H * 3600e3).toISOString().slice(0, 10);
 const ALLOWED_PUSH_HOSTS = [/\.push\.apple\.com$/, /^fcm\.googleapis\.com$/, /\.push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/];
+
+scrub();
 
 function amount() {
   const r = rand();
