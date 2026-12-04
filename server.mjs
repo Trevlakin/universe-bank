@@ -59,6 +59,44 @@ function planDay(day, t) {
   return { day, deposits: deposits.filter((d) => Date.parse(d.at) > t.getTime() - 5 * 60e3).sort((a, b) => a.at.localeCompare(b.at)) };
 }
 
+// ---------- mind movie reminders ----------
+// Two at random during the day plus one at bedtime. Env MOVIE_BEDTIME = "HH:MM" Belize (default 23:30).
+const MOVIE_DAY_START_MIN = 9 * 60, MOVIE_DAY_END_MIN = 20 * 60, MOVIE_GAP_MIN = 180;
+const [BED_H, BED_M] = (process.env.MOVIE_BEDTIME || "23:30").split(":").map(Number);
+const MOVIE_LINES = [
+  ["Your mind movie", "2 minutes. Close your eyes. Feel it. Go."],
+  ["Pause. Watch your life.", "The house, the deck, the $30K. Feel it like it already happened."],
+  ["This is already yours", "Watch your mind movie and let your body believe it."],
+  ["Quick reset", "Two minutes with your mind movie. Then one real move."],
+];
+const MOVIE_BEDTIME_LINE = ["Last thing before sleep", "Watch your mind movie, then close your eyes and replay it. Dim the screen."];
+function planMovies(day, t) {
+  const startUtc = Date.parse(day + "T00:00:00Z") - BELIZE_OFFSET_H * 3600e3;
+  const span = MOVIE_DAY_END_MIN - MOVIE_DAY_START_MIN;
+  let a, b;
+  do { a = rand() * span; b = rand() * span; } while (Math.abs(a - b) < MOVIE_GAP_MIN);
+  const mins = [a, b].map((m) => MOVIE_DAY_START_MIN + m).sort((x, y) => x - y);
+  const items = mins.map((m) => ({ id: "mov_" + crypto.randomBytes(6).toString("hex"), at: new Date(startUtc + m * 60e3).toISOString(), bedtime: false, sent: false }));
+  items.push({ id: "mov_" + crypto.randomBytes(6).toString("hex"), at: new Date(startUtc + (BED_H * 60 + BED_M) * 60e3).toISOString(), bedtime: true, sent: false });
+  return { day, items: items.filter((m) => Date.parse(m.at) > t.getTime() - 5 * 60e3) };
+}
+async function pushAll(payload) {
+  let delivered = 0;
+  for (const s of [...state.subs]) {
+    if (process.env.DRY_RUN === "1" || !VAPID_PUBLIC) { delivered++; continue; }
+    try { await webpush.sendNotification(s, payload, { TTL: 2 * 3600, urgency: "high" }); delivered++; }
+    catch (e) {
+      console.log("push failed", e.statusCode);
+      if (e.statusCode === 404 || e.statusCode === 410) state.subs = state.subs.filter((x) => x.endpoint !== s.endpoint);
+    }
+  }
+  return delivered;
+}
+async function sendMovie(m) {
+  const [title, body] = m.bedtime ? MOVIE_BEDTIME_LINE : pick(MOVIE_LINES);
+  return pushAll(JSON.stringify({ type: "movie", id: m.id, title, body, bedtime: m.bedtime }));
+}
+
 async function send(dep, t) {
   const payload = JSON.stringify({
     id: dep.id, ts: t.toISOString(), amount: dep.amount, from: dep.from, memo: dep.memo, earn: dep.earn,
@@ -91,12 +129,19 @@ export async function tick() {
       dep.sent = true; changed = true;
       if (n > 0) { ledger.deposits.push({ id: dep.id, ts: t.toISOString(), amount: dep.amount, from: dep.from, memo: dep.memo, earn: dep.earn }); console.log(`sent ${fmt(dep.amount)}`); }
     }
+    if (!state.movies || state.movies.day !== today) { state.movies = planMovies(today, t); console.log(`planned ${state.movies.items.length} movie reminders for ${today}`); }
+    for (const m of state.movies.items) {
+      if (m.sent || Date.parse(m.at) > t.getTime()) continue;
+      m.sent = true;
+      const n = await sendMovie(m);
+      console.log(`movie reminder${m.bedtime ? " (bedtime)" : ""} to ${n}`);
+    }
     write(STATE, state);
     if (changed) write(LEDGER, ledger);
   } catch (e) { console.error("tick failed", e); } finally { ticking = false; }
 }
 
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".jpg": "image/jpeg" };
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   if (req.method === "POST" && url.pathname === "/api/subscribe") {
@@ -125,9 +170,25 @@ const server = http.createServer(async (req, res) => {
   let p = path.normalize(path.join(SITE, decodeURIComponent(url.pathname)));
   if (!p.startsWith(SITE)) { res.writeHead(403).end(); return; }
   if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, "index.html");
-  fs.readFile(p, (err, buf) => {
-    if (err) { res.writeHead(404).end("Not found"); return; }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(p)] || "application/octet-stream", "Cache-Control": "no-cache" }).end(buf);
+  fs.stat(p, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404).end("Not found"); return; }
+    const type = TYPES[path.extname(p)] || "application/octet-stream";
+    const cache = path.extname(p) === ".mp4" ? "public, max-age=86400" : "no-cache";
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (m && (m[1] || m[2])) {
+      // byte ranges: Safari will not play a video without them
+      let start = m[1] ? Number(m[1]) : st.size - Number(m[2]);
+      let end = m[1] && m[2] ? Number(m[2]) : st.size - 1;
+      start = Math.max(0, start); end = Math.min(end, st.size - 1);
+      if (start > end) { res.writeHead(416, { "Content-Range": `bytes */${st.size}` }).end(); return; }
+      res.writeHead(206, { "Content-Type": type, "Content-Range": `bytes ${start}-${end}/${st.size}`, "Accept-Ranges": "bytes", "Content-Length": end - start + 1, "Cache-Control": cache });
+      if (req.method === "HEAD") { res.end(); return; }
+      fs.createReadStream(p, { start, end }).pipe(res);
+      return;
+    }
+    res.writeHead(200, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Length": st.size, "Cache-Control": cache });
+    if (req.method === "HEAD") { res.end(); return; }
+    fs.createReadStream(p).pipe(res);
   });
 });
 

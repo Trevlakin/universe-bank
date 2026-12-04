@@ -195,6 +195,25 @@
     else if (typeof Notification !== "undefined" && Notification.permission !== "granted" && isStandalone()) $("enableCard").scrollIntoView({ behavior: "smooth" });
   };
 
+  // ---------- mind movie ----------
+  const mv = $("movieVideo");
+  function openMovie(night) {
+    $("movieOverlay").hidden = false;
+    $("movieOverlay").classList.toggle("night", !!night);
+    $("movieStartLabel").textContent = night ? "Watch, then close your eyes and replay it" : "Watch your mind movie";
+    $("movieStart").hidden = false;
+    mv.currentTime = 0;
+    // a tap on a notification counts as a gesture on most phones; if the browser still says no, the big play button is there
+    mv.play().then(() => { $("movieStart").hidden = true; }).catch(() => {});
+  }
+  function closeMovie() { mv.pause(); $("movieOverlay").hidden = true; }
+  $("movieBtn").onclick = () => { haptic(); openMovie(false); };
+  $("movieStart").onclick = () => { mv.play().then(() => { $("movieStart").hidden = true; }).catch(() => {}); };
+  $("movieClose").onclick = closeMovie;
+  mv.onended = () => { haptic([20, 60, 20]); closeMovie(); $("moveInput").focus(); };
+  mv.onpause = () => { if (!mv.ended && !$("movieOverlay").hidden) $("movieStart").hidden = false; };
+  mv.onplay = () => { $("movieStart").hidden = true; };
+
   // ---------- push enrollment ----------
   function b64ToBytes(s) {
     const pad = "=".repeat((4 - (s.length % 4)) % 4);
@@ -250,6 +269,7 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
       navigator.serviceWorker.addEventListener("message", async (ev) => {
         if (ev.data && ev.data.type === "deposit") { addLocalDeposit(ev.data.deposit); render(); }
+        if (ev.data && ev.data.type === "movie") openMovie(ev.data.bedtime);
         if (ev.data && ev.data.type === "open") { addLocalDeposit(ev.data.deposit); render(); openDeposit(ev.data.deposit); }
       });
     }
@@ -260,10 +280,13 @@
       try { deep = JSON.parse(q.get("d")); addLocalDeposit(deep); } catch {}
       history.replaceState(null, "", location.pathname);
     }
+    const movieQ = q.get("movie");
+    if (movieQ) history.replaceState(null, "", location.pathname);
     render();
     setupCards();
+    if (movieQ) openMovie(movieQ === "night");
     await refresh();
-    if (deep) openDeposit(deep);
+    if (deep && !movieQ) openDeposit(deep);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   }
   window.UB = { openDeposit, addLocalDeposit, render };

@@ -51,6 +51,14 @@
     <div class="fine" id="enableMsg"></div>
   </section>
 
+  <section class="card movie-card">
+    <button class="movie-open" id="movieBtn" aria-label="Watch my mind movie">
+      <img src="movie-poster.jpg" alt="" loading="lazy">
+      <span class="movie-play">▶</span>
+      <span class="movie-cap"><b>My mind movie</b><span>2 minutes · Close your eyes. Feel it. Go.</span></span>
+    </button>
+  </section>
+
   <section class="card move">
     <div class="row-between">
       <div class="section-title">Today's real move</div>
@@ -101,6 +109,13 @@
 
     <button class="gold-btn" id="receiveBtn" disabled>Feel it first…</button>
   </div>
+</div>
+
+<!-- Mind movie player -->
+<div class="movie-overlay" id="movieOverlay" hidden>
+  <video id="movieVideo" src="movie.mp4" poster="movie-poster.jpg" playsinline preload="none"></video>
+  <button class="movie-close" id="movieClose" aria-label="Close">✕</button>
+  <button class="movie-start" id="movieStart"><span>▶</span><b id="movieStartLabel">Watch your mind movie</b></button>
 </div>
 
 <label id="hapticLabel" hidden><input type="checkbox" switch id="hapticInput"></label>

@@ -1,4 +1,4 @@
-const SHELL = "ub-shell-v1";
+const SHELL = "ub-shell-v2";
 const ASSETS = ["./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/badge-96.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -15,6 +15,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (url.pathname.endsWith(".mp4")) return; // let the browser stream the movie itself (range requests)
   e.respondWith(
     fetch(e.request).then((res) => {
       const copy = res.clone();
@@ -37,6 +38,14 @@ const fmt = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigi
 self.addEventListener("push", (e) => {
   let dep = null;
   try { dep = e.data.json(); } catch {}
+  if (dep && dep.type === "movie") {
+    e.waitUntil(self.registration.showNotification(dep.title || "Your mind movie", {
+      body: dep.body || "2 minutes. Close your eyes. Feel it. Go.",
+      icon: "icons/icon-192.png", badge: "icons/badge-96.png",
+      tag: dep.id, data: { type: "movie", bedtime: !!dep.bedtime }, vibrate: [20, 80, 20],
+    }));
+    return;
+  }
   if (!dep || !dep.id) {
     e.waitUntil(self.registration.showNotification("Universe Bank", { body: "A deposit just landed.", icon: "icons/icon-192.png" }));
     return;
@@ -63,6 +72,11 @@ self.addEventListener("notificationclick", (e) => {
   const scope = self.registration.scope;
   e.waitUntil((async () => {
     const cs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (dep && dep.type === "movie") {
+      if (cs.length) { await cs[0].focus(); cs[0].postMessage({ type: "movie", bedtime: !!dep.bedtime }); return; }
+      await self.clients.openWindow(scope + "?movie=" + (dep.bedtime ? "night" : "1"));
+      return;
+    }
     if (cs.length && dep && dep.id) {
       const c = cs[0];
       await c.focus();
