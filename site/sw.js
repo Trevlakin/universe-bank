@@ -1,4 +1,4 @@
-const SHELL = "ub-shell-v5";
+const SHELL = "ub-shell-v6";
 const ASSETS = ["./", "index.html", "app.css", "app.js", "config.js", "manifest.webmanifest", "icons/icon-192.png", "icons/badge-96.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
