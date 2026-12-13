@@ -76,10 +76,10 @@ function planDay(day, t) {
 const MOVIE_DAY_START_MIN = 9 * 60, MOVIE_DAY_END_MIN = 20 * 60, MOVIE_GAP_MIN = 180;
 const [BED_H, BED_M] = (process.env.MOVIE_BEDTIME || "23:30").split(":").map(Number);
 const MOVIE_LINES = [
-  ["Your mind movie", "2 minutes. Close your eyes. Feel it. Go."],
+  ["Your mind movie", "6 minutes. Breathe with the kaleidoscope. Feel it. Go."],
   ["Pause. Watch your life.", "The house, the deck, the $30K. Feel it like it already happened."],
   ["This is already yours", "Watch your mind movie and let your body believe it."],
-  ["Quick reset", "Two minutes with your mind movie. Then one real move."],
+  ["Quick reset", "Six minutes with your mind movie. Then one real move."],
 ];
 const MOVIE_BEDTIME_LINE = ["Last thing before sleep", "Watch your mind movie, then close your eyes and replay it. Dim the screen."];
 function planMovies(day, t) {
