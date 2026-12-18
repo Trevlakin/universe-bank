@@ -40,7 +40,7 @@ self.addEventListener("push", (e) => {
   try { dep = e.data.json(); } catch {}
   if (dep && dep.type === "movie") {
     e.waitUntil(self.registration.showNotification(dep.title || "Your mind movie", {
-      body: dep.body || "6 minutes. Breathe with the kaleidoscope. Feel it. Go.",
+      body: dep.body || "3 minutes. Breathe with the kaleidoscope. Feel it. Go.",
       icon: "icons/icon-192.png", badge: "icons/badge-96.png",
       tag: dep.id, data: { type: "movie", bedtime: !!dep.bedtime }, vibrate: [20, 80, 20],
     }));
