@@ -16,6 +16,20 @@ const DAY_START_MIN = 6.5 * 60, DAY_SPAN_MIN = 16 * 60; // 6:30 AM - 10:30 PM Be
 const now = () => (process.env.FAKE_NOW ? new Date(process.env.FAKE_NOW) : new Date());
 
 fs.mkdirSync(DATA, { recursive: true });
+
+// GitHub refuses files over 100 MB, so the full quality movie ships as movie-parts/movie.mp4.00, .01, ...
+// and is joined into site/movie.mp4 on boot, before the server listens.
+const PARTS = path.join(APP, "movie-parts");
+const MOVIE = path.join(SITE, "movie.mp4");
+function joinMovie() {
+  const parts = fs.readdirSync(PARTS).filter((f) => /^movie\.mp4\.\d+$/.test(f)).sort().map((f) => path.join(PARTS, f));
+  const tmp = MOVIE + ".tmp";
+  fs.rmSync(tmp, { force: true });
+  for (const p of parts) fs.appendFileSync(tmp, fs.readFileSync(p));
+  fs.renameSync(tmp, MOVIE);
+  console.log(`movie joined from ${parts.length} parts, ${fs.statSync(MOVIE).size} bytes`);
+}
+try { joinMovie(); } catch (e) { console.error("movie join failed", e); } // alerts must still run
 const STATE = path.join(DATA, "state.json");
 const LEDGER = path.join(DATA, "ledger.json");
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
